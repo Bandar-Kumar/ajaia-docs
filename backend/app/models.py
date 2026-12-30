@@ -49,5 +49,7 @@ class DocumentShare(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id"), primary_key=True, index=True
     )
+    # "editor" or "viewer"; the API validates it.
+    role: Mapped[str] = mapped_column(String(10), server_default="editor")
 
     user: Mapped[User] = relationship()

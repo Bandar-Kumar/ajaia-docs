@@ -23,7 +23,7 @@ p[style-name='Subtitle'] => h2:fresh
 
 _BLOCK = r"</?(?:p|h[1-3]|ul|ol|li|blockquote|pre|hr)\b[^>]*>"
 _SPACE_BEFORE_BLOCK = re.compile(rf"\s*\n\s*(?={_BLOCK})")
-_SPACE_AFTER_BLOCK = re.compile(rf"({_BLOCK})\n\s*")
+_SPACE_AFTER_BLOCK = re.compile(rf"({_BLOCK}|<br>)\n\s*")
 
 
 class ImportFailed(Exception):

@@ -4,13 +4,19 @@ export interface User {
   email: string;
 }
 
+export type ShareRole = "editor" | "viewer";
+
+export interface Collaborator extends User {
+  role: ShareRole;
+}
+
 export interface DocumentSummary {
   id: number;
   title: string;
   version: number;
   updated_at: string;
   owner: User;
-  role: "owner" | "editor";
+  role: "owner" | ShareRole;
 }
 
 export interface DocumentFull extends DocumentSummary {
@@ -31,7 +37,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
   const isForm = body instanceof FormData;
   let response: Response;
   try {
@@ -51,6 +57,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       typeof data?.detail === "string" ? data.detail : "The server rejected this request.";
     throw new ApiError(message, response.status);
   }
+  return response;
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await send(method, path, body);
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
@@ -70,8 +81,12 @@ export const api = {
   updateDocument: (id: number, version: number, changes: DocumentChanges) =>
     request<DocumentFull>("PATCH", `/documents/${id}`, { version, ...changes }),
   deleteDocument: (id: number) => request<void>("DELETE", `/documents/${id}`),
-  listShares: (id: number) => request<User[]>("GET", `/documents/${id}/shares`),
-  share: (id: number, email: string) => request<User>("POST", `/documents/${id}/shares`, { email }),
+  listShares: (id: number) => request<Collaborator[]>("GET", `/documents/${id}/shares`),
+  exportMarkdown: async (id: number) => (await send("GET", `/documents/${id}/markdown`)).blob(),
+  share: (id: number, email: string, role: ShareRole) =>
+    request<Collaborator>("POST", `/documents/${id}/shares`, { email, role }),
+  changeRole: (id: number, userId: number, role: ShareRole) =>
+    request<Collaborator>("PATCH", `/documents/${id}/shares/${userId}`, { role }),
   unshare: (id: number, userId: number) =>
     request<void>("DELETE", `/documents/${id}/shares/${userId}`),
 };

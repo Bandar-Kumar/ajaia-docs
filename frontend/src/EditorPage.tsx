@@ -5,6 +5,7 @@ import { useNavigate, useParams } from "react-router";
 import { AccountMenu } from "./AccountMenu";
 import { api, ApiError, errorMessage, type DocumentFull, type User } from "./api";
 import { Autosaver, type SaveStatus } from "./autosaver";
+import { DownloadMenu } from "./DownloadMenu";
 import { ShareDialog } from "./ShareDialog";
 import { Toolbar } from "./Toolbar";
 import { DocumentIcon, Icon, Message } from "./ui";
@@ -69,6 +70,7 @@ interface EditorProps {
 
 function DocumentEditor({ doc, user, onReload, onSignedOut }: EditorProps) {
   const navigate = useNavigate();
+  const canEdit = doc.role !== "viewer";
   const [title, setTitle] = useState(doc.title);
   const [sharing, setSharing] = useState(false);
   const titleBeforeEdit = useRef(doc.title);
@@ -83,6 +85,7 @@ function DocumentEditor({ doc, user, onReload, onSignedOut }: EditorProps) {
   );
 
   const editor = useEditor({
+    editable: canEdit, // the server enforces this too
     extensions: [
       // The server's HTML allowlist (sanitize.py) must cover everything here.
       // trailingNode would edit the document just by opening it.
@@ -160,6 +163,7 @@ function DocumentEditor({ doc, user, onReload, onSignedOut }: EditorProps) {
               aria-label="Document title"
               value={title}
               maxLength={200}
+              readOnly={!canEdit}
               onFocus={() => (titleBeforeEdit.current = title)}
               onChange={(event) => changeTitle(event.target.value)}
               onBlur={finishTitle}
@@ -169,17 +173,22 @@ function DocumentEditor({ doc, user, onReload, onSignedOut }: EditorProps) {
             />
             <div className="title-details muted">
               <span className={`save-status ${save.status}`} role="status">
-                {STATUS_TEXT[save.status]}
+                {canEdit ? STATUS_TEXT[save.status] : "View only"}
               </span>
-              {doc.role === "editor" && <span>Shared by {doc.owner.name}</span>}
+              {doc.role !== "owner" && <span>Shared by {doc.owner.name}</span>}
             </div>
           </div>
+          <DownloadMenu
+            documentId={doc.id}
+            title={title.trim() || doc.title}
+            beforeDownload={() => saver.flush()}
+          />
           <button className="share-button" onClick={() => setSharing(true)}>
             <Icon name="people" /> Share
           </button>
           <AccountMenu user={user} onLogout={logout} />
         </div>
-        <Toolbar editor={editor} />
+        {canEdit && <Toolbar editor={editor} />}
         {save.status === "error" && (
           <div className="banner" role="alert">
             <span>{save.message?.replace(/\.?$/, ".")} Your changes are still on this page.</span>

@@ -21,6 +21,7 @@ Email = Annotated[
         strip_whitespace=True, to_lower=True, min_length=3, max_length=254
     ),
 ]
+ShareRole = Literal["editor", "viewer"]
 MAX_CONTENT_CHARS = 1_000_000
 
 
@@ -34,6 +35,18 @@ class UserOut(BaseModel):
 
 class EmailIn(BaseModel):
     email: Email
+
+
+class ShareIn(EmailIn):
+    role: ShareRole = "editor"
+
+
+class ShareRoleIn(BaseModel):
+    role: ShareRole
+
+
+class ShareOut(UserOut):
+    role: ShareRole
 
 
 class DocumentCreate(BaseModel):
@@ -53,7 +66,7 @@ class DocumentSummary(BaseModel):
     version: int
     updated_at: datetime
     owner: UserOut
-    role: Literal["owner", "editor"]
+    role: Literal["owner", "editor", "viewer"]
 
 
 class DocumentOut(DocumentSummary):

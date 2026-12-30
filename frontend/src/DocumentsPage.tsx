@@ -122,7 +122,7 @@ export function DocumentsPage({ user, onSignedOut }: Props) {
               />
               <DocumentList
                 title="Shared with me"
-                documents={documents.filter((d) => d.role === "editor")}
+                documents={documents.filter((d) => d.role !== "owner")}
                 empty="Documents other people share with you appear here."
               />
             </>
@@ -163,6 +163,7 @@ function DocumentList({ title, documents, empty, onDelete }: ListProps) {
                 <span className="document-title">{doc.title}</span>
                 <span className="muted document-owner">
                   {doc.role === "owner" ? "Me" : doc.owner.name}
+                  {doc.role === "viewer" && " · View only"}
                 </span>
                 <span className="muted document-date">
                   {dateFormat.format(new Date(doc.updated_at))}

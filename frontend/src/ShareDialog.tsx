@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { api, errorMessage, type DocumentSummary, type User } from "./api";
+import {
+  api,
+  errorMessage,
+  type Collaborator,
+  type DocumentSummary,
+  type ShareRole,
+  type User,
+} from "./api";
 import { Avatar, Dialog, Icon } from "./ui";
 
 interface Props {
@@ -10,9 +17,10 @@ interface Props {
 
 export function ShareDialog({ doc, title, onClose }: Props) {
   const isOwner = doc.role === "owner";
-  const [people, setPeople] = useState<User[] | null>(null);
+  const [people, setPeople] = useState<Collaborator[] | null>(null);
   const [accounts, setAccounts] = useState<User[]>([]);
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<ShareRole>("editor");
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState("");
   const form = useRef<HTMLFormElement>(null);
@@ -44,14 +52,21 @@ export function ShareDialog({ doc, title, onClose }: Props) {
   function share(event: FormEvent) {
     event.preventDefault();
     void run(async () => {
-      const person = await api.share(doc.id, email);
+      const person = await api.share(doc.id, email, role);
       setPeople((current) => [...(current ?? []), person]);
       setAdded(`Shared with ${person.name}.`);
       setEmail("");
     });
   }
 
-  function remove(person: User) {
+  function changeRole(person: Collaborator, newRole: ShareRole) {
+    void run(async () => {
+      const updated = await api.changeRole(doc.id, person.id, newRole);
+      setPeople((current) => (current ?? []).map((p) => (p.id === updated.id ? updated : p)));
+    });
+  }
+
+  function remove(person: Collaborator) {
     void run(async () => {
       await api.unshare(doc.id, person.id);
       setPeople((current) => (current ?? []).filter((p) => p.id !== person.id));
@@ -97,6 +112,7 @@ export function ShareDialog({ doc, title, onClose }: Props) {
               <option key={account.id} value={account.email}>{account.name}</option>
             ))}
           </datalist>
+          <RoleSelect label="Access for new person" value={role} onChange={setRole} />
           <button className="primary" disabled={busy}>Share</button>
         </form>
       ) : (
@@ -111,7 +127,16 @@ export function ShareDialog({ doc, title, onClose }: Props) {
         <Person user={doc.owner}><span className="muted">Owner</span></Person>
         {people?.map((person) => (
           <Person key={person.id} user={person}>
-            <span className="muted">Can edit</span>
+            {isOwner ? (
+              <RoleSelect
+                label={`Access for ${person.name}`}
+                value={person.role}
+                disabled={busy}
+                onChange={(newRole) => changeRole(person, newRole)}
+              />
+            ) : (
+              <span className="muted">{ROLE_TEXT[person.role]}</span>
+            )}
             {isOwner && (
               <button
                 className="quiet"
@@ -135,6 +160,29 @@ export function ShareDialog({ doc, title, onClose }: Props) {
         <button disabled={busy} onClick={done}>Done</button>
       </div>
     </Dialog>
+  );
+}
+
+const ROLE_TEXT: Record<ShareRole, string> = { editor: "Can edit", viewer: "Can view" };
+
+interface RoleSelectProps {
+  label: string;
+  value: ShareRole;
+  disabled?: boolean;
+  onChange: (role: ShareRole) => void;
+}
+
+function RoleSelect({ label, value, disabled, onChange }: RoleSelectProps) {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.value as ShareRole)}
+    >
+      <option value="editor">{ROLE_TEXT.editor}</option>
+      <option value="viewer">{ROLE_TEXT.viewer}</option>
+    </select>
   );
 }
 

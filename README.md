@@ -17,7 +17,8 @@ Stack: FastAPI, SQLAlchemy, Postgres, React, TipTap, Vite and TypeScript, shippe
 - Create, rename, edit and delete documents, with autosave.
 - Bold, italic, underline, three heading levels, bulleted and numbered lists.
 - Import a file as a new document.
-- Share by email. Collaborators can edit; only the owner can share or delete.
+- Share by email as an editor or viewer. Only the owner can share, change roles or delete.
+- Export to Markdown, or to PDF through the browser's print dialog.
 - A warning instead of a silent overwrite when two people edit at once.
 
 ### Supported import files

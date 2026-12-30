@@ -87,6 +87,28 @@ button.account-button { padding: 0.2rem; }
 .account-menu .avatar { width: 3rem; height: 3rem; font-size: 1.3rem; }
 .account-menu button { margin-top: 0.8rem; }
 
+.download-menu {
+  inset: auto; /* placed under its button when opened */
+  margin: 0;
+  width: 15rem;
+  padding: 0.4rem;
+  color: inherit;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 25%);
+}
+.download-menu button {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  gap: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+}
+.download-menu p { margin: 0.4rem 1rem; }
+
 /* Message and login */
 .message { padding: 5rem 1rem; text-align: center; }
 .login { max-width: 26rem; margin: 11vh auto 0; padding: 0 1.25rem; text-align: center; }
@@ -249,9 +271,9 @@ dialog::backdrop { background: rgb(0 0 0 / 40%); }
 dialog h2 { margin: 0 0 1rem; font-size: 1.3rem; font-weight: 400; overflow-wrap: anywhere; }
 dialog h3 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
 dialog p { overflow-wrap: anywhere; }
-.share-form { display: flex; gap: 0.6rem; }
+.share-form { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .share-form input {
-  flex: 1;
+  flex: 1 1 12rem;
   min-width: 0;
   padding: 0.6rem 0.8rem;
   font: inherit;
@@ -266,4 +288,14 @@ dialog p { overflow-wrap: anywhere; }
   .document-list a { grid-template-columns: auto minmax(0, 1fr) auto; }
   .toolbar { margin: 0 0.5rem; border-radius: 12px; }
   .paper .tiptap { border-width: 1px 0; }
+}
+
+/* Printing, which is also how a PDF is saved: only the document itself. */
+@media print {
+  @page { margin: 1in; }
+  .editor-page { background: none; }
+  .editor-header { display: none; }
+  .paper { max-width: none; margin: 0; }
+  .paper .tiptap { min-height: 0; padding: 0; border: 0; }
+  .tiptap h1, .tiptap h2, .tiptap h3 { break-after: avoid; }
 }

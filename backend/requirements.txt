@@ -7,3 +7,4 @@ nh3==0.3.8
 mammoth==1.13.1
 markdown-it-py==4.4.0
 python-multipart==0.0.37
+markdownify==1.2.4
