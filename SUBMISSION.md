@@ -3,6 +3,7 @@
 ## Links
 
 - **Live app:** https://ajaia-docs-7a46.onrender.com
+- **Source code:** https://github.com/Bandar-Kumar/ajaia-docs
 - **Walkthrough video:** https://youtu.be/9aG3QNyrZC8
 
 The live app is on a free hosting plan that sleeps when idle. The first page load can
