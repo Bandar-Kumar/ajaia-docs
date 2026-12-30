@@ -2,6 +2,10 @@
 
 A lightweight collaborative document editor with rich text, file import and sharing.
 
+**Live app:** https://ajaia-docs-7a46.onrender.com
+
+The free hosting plan sleeps when idle, so the first load can take about a minute.
+
 - [Architecture note](ARCHITECTURE.md)
 - [AI workflow note](AI_WORKFLOW.md)
 - [Submission contents and status](SUBMISSION.md)
