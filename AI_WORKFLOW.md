@@ -13,6 +13,23 @@ time, approved each step before it started, and used the app myself.
 - **Frontend:** the editor, autosave queue and dialogs.
 - **Checking:** a scripted browser run that used the app as all three demo users.
 
+## How I used prompting
+
+- **Plan before code.** I started by asking for help understanding and planning the
+  assignment, not for code.
+- **One step at a time.** The work was split into a bare app, the backend, the screens,
+  then sharing and import. I approved each step, and it was tested before the next.
+- **Evidence in bug reports.** For the sharing problem I sent a screenshot and said what
+  I expected to see. That led to checking the server log and database instead of guessing.
+- **A concrete reference for design.** "Somewhat like Google Docs or MS Word" gave a much
+  clearer target than "make it look better".
+- **Challenging "done".** After deploying, I asked whether everything in the assignment
+  was really complete. That led to a full test of the live site and a list of the
+  deliverables that were still missing.
+
+The main lesson was that confident output and passing tests are not proof. The AI's
+mistakes below were found by using the app and by running the real build.
+
 ## What was changed or rejected
 
 - **Share dialog.** I tried to share a document with Ben and he didn't appear in the
@@ -40,5 +57,6 @@ time, approved each step before it started, and used the app myself.
 
 ## My own review
 
-TODO (Gourav): replace this section with one or two specific examples, such as code
-you read and questioned, a suggestion you turned down, or something you tested by hand.
+I tested sharing by hand and noticed Ben was missing from the list even though the tests
+passed. I reported it with a screenshot, which led to the Share dialog being fixed. I
+also asked for a full check of the live site instead of accepting that the work was done.
